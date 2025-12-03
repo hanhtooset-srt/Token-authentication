@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Secure Auth Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #000000, #0a0a0a, #1a0000);
+      margin: 0;
+      padding: 40px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: #f2f2f2;
+    }
+
+    .container {
+      display: flex;
+      background: #0f0f0f;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.15);
+      overflow: hidden;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .nav {
+      width: 200px;
+      background: linear-gradient(180deg, #121212, #0d0d0d);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      border-right: 1px solid #1f1f1f;
+    }
+
+    .tab-btn {
+      padding: 20px;
+      background: none;
+      border: none;
+      color: #ccc;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 0, 0, 0.12);
+      color: #ff4d4d;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(to right, #8b0000, #b30000);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 0, 0, 0.6);
+    }
+
+    .content {
+      flex: 1;
+      padding: 30px;
+      position: relative;
+      animation: slidePanelIn 0.5s ease;
+      background: #121212;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slidePanelIn {
+      from { opacity: 0; transform: translateX(-80px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    h2 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #ff4d4d;
+      text-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    input {
+      background: #1a1a1a;
+      color: #f5f5f5;
+      transition: box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      background: #262626;
+      box-shadow: 0 0 6px 1px rgba(255, 50, 50, 0.5) inset, 0 0 4px rgba(255, 0, 0, 0.4);
+    }
+
+    button {
+      background: #990000;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    button:hover {
+      background: #660000;
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+    }
+
+    .copy-btn {
+      background: #4a1a1a;
+    }
+
+    .copy-btn:hover {
+      background: #300e0e;
+      box-shadow: 0 0 10px rgba(180, 0, 0, 0.4);
+    }
+
+    .message-box {
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 8px;
+      background: #1c0000;
+      color: #ff9999;
+      font-weight: bold;
+      font-size: 14px;
+      white-space: pre-wrap;
+      box-shadow: inset 0 0 8px rgba(255, 0, 0, 0.1);
+    }
+
+    .countdown {
+      font-size: 14px;
+      color: #bbb;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 20px;
+      text-shadow: 0 0 4px rgba(255, 0, 0, 0.3);
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .nav {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #333;
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <button class="tab-btn active" onclick="showTab('login')">Login</button>
+      <button class="tab-btn" onclick="showTab('register')">Register</button>
+      <button class="tab-btn" onclick="showTab('token')">Verify Token</button>
+      <button class="tab-btn" onclick="showTab('whoami')">Who Am I</button>
+      <button class="tab-btn" onclick="showTab('admin')">Admin Only</button>
+    </div>
+    <div class="content" id="contentContainer">
+      <div id="login" class="tab-content active">
+        <h2>Login</h2>
+        <input type="text" id="loginUsername" placeholder="Username" />
+        <input type="password" id="loginPassword" placeholder="Password" />
+        <button onclick="login()">Login</button>
+        <button class="copy-btn" onclick="copyToken()">Copy Token</button>
+      </div>
+
+      <div id="register" class="tab-content">
+        <h2>Register</h2>
+        <input type="text" id="regUsername" placeholder="Username" />
+        <input type="password" id="regPassword" placeholder="Password" />
+        <input type="text" id="regRole" placeholder="Role (admin/user)" />
+        <button onclick="register()">Register</button>
+      </div>
+
+      <div id="token" class="tab-content">
+        <h2>Verify Token</h2>
+        <input type="text" id="verifyToken" placeholder="Paste token here" />
+        <button onclick="verify()">Verify</button>
+      </div>
+
+      <div id="whoami" class="tab-content">
+        <h2>Who Am I</h2>
+        <input type="text" id="whoamiToken" placeholder="Paste token here" />
+        <button onclick="whoami()">Get Info</button>
+      </div>
+
+      <div id="admin" class="tab-content">
+        <h2>Admin Only</h2>
+        <input type="text" id="adminToken" placeholder="Paste admin token here" />
+        <button onclick="adminOnly()">Access Admin</button>
+      </div>
+
+      <div id="message" class="message-box">Responses will appear here...</div>
+      <div class="countdown">Token expires in <span id="timer">30</span>s</div>
+    </div>
+  </div>
+
+  <script>
+    let countdown;
+    function startCountdown(seconds = 30) {
+      clearInterval(countdown);
+      const timerEl = document.getElementById('timer');
+      timerEl.innerText = seconds;
+      countdown = setInterval(() => {
+        let current = parseInt(timerEl.innerText, 10);
+        if (current <= 0) {
+          clearInterval(countdown);
+          timerEl.innerText = '0';
+        } else {
+          timerEl.innerText = current - 1;
+        }
+      }, 1000);
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.tab-btn[onclick="showTab('${tabId}')"]`).classList.add('active');
+
+      const contentContainer = document.getElementById('contentContainer');
+      contentContainer.style.animation = 'none';
+      void contentContainer.offsetWidth;
+      contentContainer.style.animation = 'slidePanelIn 0.5s ease';
+
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function showMessage(data) {
+      document.getElementById('message').innerText = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    function copyToken() {
+      const token = document.getElementById('verifyToken').value;
+      navigator.clipboard.writeText(token).then(() => {
+        alert('Token copied to clipboard!');
+      });
+    }
+
+    async function register() {
+      const res = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('regUsername').value,
+          password: document.getElementById('regPassword').value,
+          role: document.getElementById('regRole').value
+        })
+      });
+      const data = await res.json();
+      showMessage(data);
+    }
+
+    async function login() {
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('loginUsername').value,
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      const data = await res.json();
+      showMessage(data);
+      if (data.token) {
+        document.getElementById('verifyToken').value = data.token;
+        document.getElementById('whoamiToken').value = data.token;
+        document.getElementById('adminToken').value = data.token;
+        startCountdown(30);
+      }
+    }
+
+    async function verify() {
+      const res = await fetch('/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: document.getElementById('verifyToken').value
+        })
+      });
+      const data = await res.json();
+      if (data.valid && data.username && data.role) {
+        document.getElementById('message').innerText = `✅ Hello ${data.username}, you are ${data.role}`;
+      } else {
+        showMessage(data);
+      }
+    }
+
+    async function whoami() {
+      const res = await fetch('/whoami', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: document.getElementById('whoamiToken').value
+        })
+      });
+      const data = await res.json();
+      showMessage(data);
+    }
+
+    async function adminOnly() {
+      const res = await fetch('/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: document.getElementById('adminToken').value
+        })
+      });
+      const data = await res.json();
+      showMessage(data);
+    }
+  </script>
+</body>
+</html>
